@@ -1,0 +1,88 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Biblioteca.ViewModels"
+    x:Class="Biblioteca.Views.MainWindowView"
+    xmlns:models="using:Biblioteca.Models"
+    x:DataType="vm:MainWindowViewModel"
+    Title="Biblioteca"
+    Width="900"
+    Height="600">
+
+    <DockPanel>
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_Archivo">
+                <MenuItem Header="_Exportar CSV" Command="{Binding ExportarCsvCommand}"/>
+                <Separator/>
+                <MenuItem Header="_Salir" Command="{Binding SalirCommand}"/>
+            </MenuItem>
+        </Menu>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="10" Margin="10">
+            <Button Content="Nuevo Artículo" Command="{Binding NuevoArticuloCommand}" Classes="accent"/>
+            <TextBlock Text="Filtrar:" VerticalAlignment="Center"/>
+            <TextBox Width="150" Text="{Binding Buscador, Mode=TwoWay}"/>
+        </StackPanel>
+        
+        <DataGrid Name="MiDataGrid"
+                  Margin="20" ItemsSource="{Binding Articulos}"
+                  AutoGenerateColumns="False" IsReadOnly="True"
+                  GridLinesVisibility="All" BorderThickness="1" BorderBrush="Gray">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Título" Binding="{Binding Titulo}" Width="*"/>
+        
+                <DataGridTextColumn Header="Año" Binding="{Binding Anio}"/>
+        
+                <DataGridTextColumn Header="Tipo" Binding="{Binding Tipo} "/>
+                <DataGridTextColumn Header="Media" Binding="{Binding ValoracionMedia}"/>
+                <DataGridTemplateColumn Header="Acciones">
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Button Content="Editar" 
+                                    Command="{Binding $parent[Window].DataContext.EditarArticuloCommand}"
+                                    CommandParameter="{Binding}"
+                                    Background="Orange" Foreground="White"/>
+            
+                            <Button Content="Eliminar"
+                                    Command="{Binding $parent[Window].DataContext.EliminarArticuloCommand}"
+                                    CommandParameter="{Binding}"
+                                    Foreground="Red"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+        
+        <StackPanel DockPanel.Dock="Right" Width="250" Margin="10" 
+                    IsVisible="{Binding ElementName=MiDataGrid, Path=SelectedItem, Converter={x:Static ObjectConverters.IsNotNull}}">
+    
+            <TextBlock Text="Valoraciones" FontSize="18" FontWeight="Bold"/>
+    
+            <ListBox ItemsSource="{Binding ElementName=MiDataGrid, Path=((models:Articulo)SelectedItem).Valoraciones}" Height="200" Margin="0,10">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderBrush="Gray" BorderThickness="0,0,0,1" Padding="5">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Nota, StringFormat='Nota: {0}/10'}" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding Comentario}" FontStyle="Italic" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <Separator Margin="0,10"/>
+            <TextBlock Text="Añadir Valoración:" FontWeight="Bold"/>
+            <NumericUpDown Value="{Binding NuevaNota}" Minimum="0" Maximum="10" Margin="0,5"/>
+            <TextBox Watermark="Comentario..." Text="{Binding NuevoComentario}" Margin="0,5"/>
+            
+            <Button Content="Puntuar" 
+                    Command="{Binding AgregarValoracionCommand}" 
+                    CommandParameter="{Binding ElementName=MiDataGrid, Path=SelectedItem}"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Classes="accent"/>
+        </StackPanel>
+    </DockPanel>
+
+
+</Window>

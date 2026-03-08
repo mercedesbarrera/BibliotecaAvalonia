@@ -1,0 +1,30 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Biblioteca.ViewModels"
+        x:Class="Biblioteca.Views.NuevoArticuloView"
+        x:DataType="vm:NuevoArticuloViewModel"
+        Title="Añadir Nuevo Libro" Width="300" Height="400">
+
+    <StackPanel Margin="20" Spacing="10">
+        <TextBlock Text="Tipo de Artículo:" FontWeight="Bold"/>
+        <StackPanel Orientation="Horizontal" Spacing="20" Margin="0,0,0,10">
+            <RadioButton Content="Libro" IsChecked="{Binding EsLibro}"/>
+            <RadioButton Content="Audiolibro" IsChecked="{Binding !EsLibro}"/>
+        </StackPanel>
+        <TextBlock Text="Título:" FontWeight="Bold"/>
+        <TextBox Text="{Binding Titulo, UpdateSourceTrigger=PropertyChanged}"/>
+
+        <TextBlock Text="Año:" FontWeight="Bold"/>
+        <NumericUpDown Value="{Binding Anio}" Minimum="0" Maximum="2100"/>
+
+        <TextBlock Text="ISBN:" FontWeight="Bold" IsVisible="{Binding EsLibro}"/>
+        <TextBox Text="{Binding Isbn, UpdateSourceTrigger=PropertyChanged}" IsVisible="{Binding EsLibro}"/>
+
+        <Button Content="Guardar" 
+                Command="{Binding GuardarCommand}"
+                Click="Guardar_Click" 
+                HorizontalAlignment="Stretch" 
+                HorizontalContentAlignment="Center"
+                Classes="accent"/>
+    </StackPanel>
+</Window>
